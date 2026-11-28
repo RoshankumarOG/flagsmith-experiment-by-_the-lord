@@ -131,8 +131,9 @@ Or import directly at [vercel.com/new](https://vercel.com/new) and add the envir
 ## 👤 Author
 
 **ROSHAN KUMAR**  
-Built for the Flagsmith Toggle Wars Hackathon – Track 02 (AI Agents & Feature Flags)
-
+                 - author and Team Leader and  Senior developer of the team
+Built for the Flagsmith Toggle Wars Hackathon - (AI Agents & Feature Flags)
+with tanish lather (Vice Team Leader and senior developer of the team) and ronit khurana (junior developer of the team)
 ---
 
 ## 📄 License
