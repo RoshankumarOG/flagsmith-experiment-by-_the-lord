@@ -1,6 +1,6 @@
 # 🧪 Prompt-to-Experiment Studio
 
-> **Flagsmith Toggle Wars Hackathon – Track 02: AI Agents & Feature Flags**
+> **Flagsmith Toggle Wars Hackathon –  AI Agents & Feature Flags**
 > Built by **ROSHAN KUMAR**
 
 A full-stack Next.js (App Router) web app that turns a plain-English experiment description into a fully provisioned Flagsmith multivariate feature flag — in seconds.
