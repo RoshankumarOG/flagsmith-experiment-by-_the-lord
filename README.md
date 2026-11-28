@@ -1,29 +1,140 @@
-# Prompt-to-Experiment Studio
+# 🧪 Prompt-to-Experiment Studio
 
-A Next.js (App Router) web app that lets you describe an experiment in plain English, generates a Flagsmith multivariate feature flag via Gemini AI, and provides ready-to-copy SDK snippets.
+> **Flagsmith Toggle Wars Hackathon – Track 02: AI Agents & Feature Flags**
+> Built by **ROSHAN KUMAR**
 
-## Features
-- **AI-generated experiment plan** - enter a goal, get a strict JSON payload.
-- **Human-in-the-loop approval** - edit flag name, description, variant splits before provisioning.
-- **Provisioning via Flagsmith Admin API** - creates the flag and variants.
-- **Live status & kill-switch** - confirm creation and disable the flag on demand.
-- Tailwind-CSS dark UI, minimal boilerplate, ready for Vercel deployment.
+A full-stack Next.js (App Router) web app that turns a plain-English experiment description into a fully provisioned Flagsmith multivariate feature flag — in seconds.
 
-## Getting Started
+---
+
+## ✨ What It Does
+
+1. **Describe** your experiment goal in plain English  
+   _e.g. "A/B test a 3-field vs 6-field signup form for 50% of users"_
+
+2. **AI Plans** – Gemini LLM generates a strict JSON experiment plan including:
+   - `flag_name` (snake_case)
+   - `description`
+   - `variants` (with percentages summing to 100)
+   - `target_environment`
+   - `success_metric`
+   - Ready-to-use React & Python SDK snippets
+
+3. **Human Reviews** – Edit the flag name, description, variant splits in an interactive card. See the exact JSON payload before anything is sent.
+
+4. **Approve & Provision** – One click creates the multivariate feature flag in Flagsmith via the Admin API.
+
+5. **Kill Switch** – Disable the flag instantly with a single confirmed button click.
+
+---
+
+## 🏗️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 14 (App Router) |
+| AI | Google Gemini API (`@google/generative-ai`) |
+| Feature Flags | Flagsmith Admin API |
+| Styling | Tailwind CSS (dark developer UI) |
+| Deployment | Vercel |
+
+---
+
+## 📁 Project Structure
+
+```
+├── app/
+│   ├── api/
+│   │   ├── plan/route.ts        # POST: Gemini LLM plan generation
+│   │   ├── provision/route.ts   # POST: Flagsmith flag provisioning
+│   │   └── toggle/route.ts      # POST: Kill-switch (disable flag)
+│   ├── components/
+│   │   ├── ExecutionPlanCard.tsx # Editable plan UI with JSON preview
+│   │   └── StatusCard.tsx        # Post-provision result + SDK snippets
+│   ├── lib/
+│   │   ├── gemini.ts             # Gemini API wrapper
+│   │   └── flagsmith.ts          # Flagsmith Admin API wrapper
+│   ├── layout.tsx                # Global layout (dark mode + footer)
+│   └── page.tsx                  # Main UI page
+├── styles/globals.css            # Tailwind imports
+├── .env.local.example            # Environment variable template
+├── next.config.js
+├── tailwind.config.js
+├── tsconfig.json
+└── package.json
+```
+
+---
+
+## 🚀 Getting Started
+
+### 1. Clone & Install
 ```bash
 git clone https://github.com/RoshankumarOG/flagsmith-experiment-by-_the-lord.git
 cd flagsmith-experiment-by-_the-lord
 npm install
-cp .env.local.example .env.local
-npm run dev
 ```
 
-## Deploy to Vercel
+### 2. Configure Environment
+```bash
+cp .env.local.example .env.local
+```
+
+Edit `.env.local`:
+```env
+GEMINI_API_KEY=your-gemini-api-key
+FLAGSMITH_API_TOKEN=your-flagsmith-admin-token
+FLAGSMITH_PROJECT_ID=your-flagsmith-project-id
+GEMINI_MODEL=gemini-1.5-pro
+```
+
+### 3. Run Locally
+```bash
+npm run dev
+# Open http://localhost:3000
+```
+
+---
+
+## ☁️ Deploy to Vercel
+
 ```bash
 npm i -g vercel
 vercel login
 vercel
 ```
 
-## Author
-**ROSHAN KUMAR** - creator of this hackathon entry for Flagsmith Toggle Wars Track 02.
+Or import directly at [vercel.com/new](https://vercel.com/new) and add the environment variables in **Project Settings → Environment Variables**.
+
+---
+
+## 🔑 Environment Variables
+
+| Variable | Description |
+|---|---|
+| `GEMINI_API_KEY` | Google Gemini API key |
+| `FLAGSMITH_API_TOKEN` | Flagsmith Admin API token |
+| `FLAGSMITH_PROJECT_ID` | Flagsmith project ID |
+| `GEMINI_MODEL` | Gemini model name (default: `gemini-1.5-pro`) |
+
+---
+
+## 🛡️ Safety Features
+
+- **Human-in-the-loop approval gate** — nothing is sent to Flagsmith until the user explicitly clicks "Approve & Provision"
+- **Variant percentage validation** — UI enforces percentages sum to 100
+- **Kill switch** — one-click flag disable via Flagsmith Admin API
+- **Clear error handling** — missing API keys and duplicate flag names surface clear error messages
+
+---
+
+## 👤 Author
+
+**ROSHAN KUMAR**  
+Built for the Flagsmith Toggle Wars Hackathon – Track 02 (AI Agents & Feature Flags)
+
+---
+
+## 📄 License
+
+MIT
