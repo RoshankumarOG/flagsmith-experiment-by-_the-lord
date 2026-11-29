@@ -1,30 +1,52 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
+import { reserveCall } from "./quota.mjs";
 
-const apiKey = process.env.GEMINI_API_KEY;
-if (!apiKey) throw new Error('GEMINI_API_KEY is missing in environment');
-const modelName = process.env.GEMINI_MODEL || 'gemini-1.5-pro';
-const genAI = new GoogleGenerativeAI(apiKey);
-export const geminiModel = genAI.getGenerativeModel({ model: modelName });
-
-const SCHEMA = JSON.stringify({
-  flag_name: 'snake_case_name',
-  description: 'human readable description',
-  variants: [{ value: 'A', percentage: 50 }, { value: 'B', percentage: 50 }],
-  target_environment: 'production',
-  success_metric: 'conversion_rate',
-  react_snippet: "import flagsmith from 'flagsmith'; flagsmith.getValue('flag_name');",
-  python_snippet: "flagsmith.get_value('flag_name')",
-}, null, 2);
-
-export async function generatePlan(goal: string) {
-  const prompt = `You are a Flagsmith experiment planner. Given the plain-English goal below, respond with ONLY valid JSON (no markdown fences, no extra text) matching this exact shape:\n${SCHEMA}\n\nRules:\n- flag_name must be snake_case\n- variant percentages must sum to exactly 100\n- react_snippet and python_snippet must be real, copy-pasteable Flagsmith SDK code\n\nGoal: "${goal}"`;
-
-  const result = await geminiModel.generateContent(prompt);
-  const raw = result.response?.text() ?? '';
-  const cleaned = raw.replace(/^```json\s*/m, '').replace(/```\s*$/m, '').trim();
+export async function suggestName(goal: string) {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key || !process.env.API_BUDGET_DIR) return { source: "Local planner" };
   try {
-    return JSON.parse(cleaned);
+    const allowed = await reserveCall(
+      process.env.API_BUDGET_DIR,
+      Number(process.env.API_DAILY_LIMIT ?? 20),
+    );
+    if (!allowed) return { source: "Local planner · daily budget closed" };
+    const model = encodeURIComponent(
+      process.env.GEMINI_MODEL || "gemini-2.5-flash",
+    );
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        redirect: "error",
+        signal: AbortSignal.timeout(8000),
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                {
+                  text:
+                    "Return only a short snake_case feature flag name for this request: " +
+                    goal,
+                },
+              ],
+            },
+          ],
+          generationConfig: {
+            maxOutputTokens: 128,
+            thinkingConfig: { thinkingBudget: 0 },
+          },
+        }),
+      },
+    );
+    if (response.ok) {
+      const name = (
+        await response.json()
+      ).candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (typeof name === "string" && /^[a-z][a-z0-9_]{0,59}$/.test(name))
+        return { source: "Gemini-assisted", name };
+    }
   } catch {
-    throw new Error('Gemini did not return valid JSON.\nRaw: ' + raw);
+    /* A storage or provider failure leaves the local planner available. */
   }
+  return { source: "Local planner · live service unavailable" };
 }

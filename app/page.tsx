@@ -1,99 +1,108 @@
-'use client';
-import { useState } from 'react';
-import ExecutionPlanCard from '@/app/components/ExecutionPlanCard';
-import StatusCard from '@/app/components/StatusCard';
+import Link from "next/link";
+import {
+  ArrowDown,
+  ArrowRight,
+  GitBranch,
+  GitPullRequest,
+  ToggleRight,
+  Users,
+} from "lucide-react";
+import ExposurePreview from "./components/ExposurePreview";
+import "./landing.css";
+
+const workflow = [
+  {
+    icon: Users,
+    title: "Rehearse the audience",
+    text: "Describe your feature and set an exposure level. Inspect any sample identity to see which rule put them in the rollout.",
+  },
+  {
+    icon: GitPullRequest,
+    title: "Review the change",
+    text: "Follow a sample pull request from an unguarded code change to a flag check that preserves the original experience.",
+  },
+  {
+    icon: ToggleRight,
+    title: "Decide what ships",
+    text: "Compare experiment results, approve the winner, and prepare a cleanup draft. Roll back in one click.",
+  },
+];
 
 export default function Home() {
-  const [goal, setGoal] = useState('');
-  const [plan, setPlan] = useState<any>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [status, setStatus] = useState<any>(null);
-
-  const handlePlan = async () => {
-    setLoading(true); setError(''); setPlan(null); setStatus(null);
-    try {
-      const res = await fetch('/api/plan', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ goal }),
-      });
-      const data = await res.json();
-      if (data.error) throw new Error(data.error);
-      setPlan(data);
-    } catch (e: any) { setError(e.message); }
-    setLoading(false);
-  };
-
-  const handleProvision = async (approvedPlan: any) => {
-    setLoading(true); setError('');
-    try {
-      const res = await fetch('/api/provision', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(approvedPlan),
-      });
-      const data = await res.json();
-      if (data.error) throw new Error(data.error);
-      setStatus(data);
-    } catch (e: any) { setError(e.message); }
-    setLoading(false);
-  };
-
-  const handleToggle = async () => {
-    if (!plan?.flag_name) return;
-    try {
-      await fetch('/api/toggle', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ flagName: plan.flag_name }),
-      });
-      setStatus((prev: any) => ({ ...prev, enabled: false }));
-    } catch (e: any) { setError(e.message); }
-  };
-
   return (
-    <div className="max-w-3xl w-full space-y-8 py-8">
-      <div className="text-center">
-        <h1 className="text-4xl font-extrabold tracking-tight text-indigo-400">
-          Prompt-to-Experiment Studio
-        </h1>
-        <p className="mt-1 text-sm text-gray-400">by ROSHAN KUMAR</p>
-      </div>
-
-      {!plan && (
-        <div className="bg-gray-800 rounded-xl p-6 space-y-4">
-          <label className="block text-sm font-medium text-gray-300">
-            Describe your experiment goal
-          </label>
-          <textarea
-            className="w-full rounded-lg p-3 bg-gray-900 text-white border border-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            rows={4}
-            placeholder='e.g. "A/B test a 3-field vs 6-field signup form for 50% of users"'
-            value={goal}
-            onChange={e => setGoal(e.target.value)}
-          />
-          <button
-            disabled={!goal.trim() || loading}
-            className="w-full py-2 px-4 bg-indigo-600 rounded-lg hover:bg-indigo-500 disabled:opacity-50 font-semibold transition"
-            onClick={handlePlan}
-          >
-            {loading ? 'Generating...' : 'Generate Plan with AI'}
-          </button>
+    <div className="site">
+      <header className="site-header">
+        <div className="site-wrap site-bar">
+          <Link href="/" className="brand">
+            <i>
+              <GitBranch size={21} />
+            </i>
+            Switchyard
+          </Link>
+          <div className="site-links">
+            <a href="#workflow">Workflow</a>
+            <Link className="site-launch" href="/studio">
+              Open studio <ArrowRight size={16} />
+            </Link>
+          </div>
         </div>
-      )}
-
-      {error && (
-        <div className="bg-red-900/50 border border-red-500 text-red-300 p-3 rounded-lg text-sm">
-          {error}
-        </div>
-      )}
-
-      {plan && !status && (
-        <ExecutionPlanCard plan={plan} onApprove={handleProvision} loading={loading} />
-      )}
-
-      {status && <StatusCard status={status} onToggle={handleToggle} />}
+      </header>
+      <main className="site-main">
+        <section className="site-wrap hero">
+          <div className="hero-copy">
+            <h1>
+              Rehearse your
+              <br />
+              <em>next rollout.</em>
+            </h1>
+            <p>
+              See who gets a feature before you ship it. Turn a request into a
+              flag, test its audience, and review the release in one place.
+            </p>
+            <Link href="/studio" className="studio-button">
+              Open studio <ArrowRight size={19} />
+            </Link>
+            <small>No account or API key needed.</small>
+            <Link className="connect-home" href="/studio#connect">Inspect a website or GitHub repo →</Link>
+          </div>
+          <ExposurePreview />
+          <a className="workflow-jump" href="#workflow">
+            <ArrowDown size={16} /> How it works
+          </a>
+        </section>
+        <section id="workflow" className="workflow-section">
+          <div className="site-wrap workflow-inner">
+            <div>
+              <h2>
+                From request
+                <br />
+                to release.
+              </h2>
+              <p>
+                Try the full workflow with a shorter signup form and a fixed
+                audience of 64 sample identities.
+              </p>
+            </div>
+            <div>
+              {workflow.map(({ icon: Icon, title, text }) => (
+                <article key={title}>
+                  <Icon aria-hidden size={22} />
+                  <div>
+                    <h3>{title}</h3>
+                    <p>{text}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+      <footer className="site-wrap site-footer">
+        <span>Switchyard</span>
+        <Link href="/studio">
+          Open studio <ArrowRight size={15} />
+        </Link>
+      </footer>
     </div>
   );
 }
