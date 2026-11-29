@@ -43,4 +43,4 @@ For self-hosted [Flagsmith](https://github.com/Flagsmith/flagsmith), set `FLAGSM
 
 ## Contributors
 
-Original project by Roshan Kumar, Tanish Lather and Ronit Khurana. Frontend direction draws on [Taste Skill](https://github.com/Leonxlnx/taste-skill).
+Original project by Roshan Kumar(senior developer and team leader) , Tanish Lather (senior developer of the team)and Ronit Khurana (junior developer). Frontend direction draws on [Taste Skill](https://github.com/Leonxlnx/taste-skill).
