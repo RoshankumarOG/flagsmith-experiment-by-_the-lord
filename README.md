@@ -1,3 +1,5 @@
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/RoshankumarOG/flagsmith-experiment-by-_the-lord)
+
 # Switchyard — Rollout studio
 
 A no-login feature-flag playground built from Prompt-to-Experiment Studio for the Flagsmith hackathon. Each judge gets an independent sandbox in their browser tab. Refresh to start again.
